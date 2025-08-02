@@ -1,0 +1,90 @@
+// TikTok AI Growth Assistant - React Web App
+// 1. Replace 'YOUR_OPENAI_API_KEY' with your actual key
+// 2. Deploy to Vercel/Netlify for live website
+
+import React, { useState } from 'react';
+
+export default function App() {
+  const [niche, setNiche] = useState('');
+  const [goal, setGoal] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState(null);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setResponse(null);
+
+    const prompt = `You are an expert in TikTok growth. Give tailored suggestions for the following:
+Niche: ${niche}
+Goal: ${goal}
+Return:
+
+1. Trending Hashtags
+2. 3 Viral Video Ideas
+3. 2 Caption Suggestions
+4. Best Time to Post (based on TikTok trends)`;
+
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer YOUR_OPENAI_API_KEY`,
+      },
+      body: JSON.stringify({
+        model: 'gpt-3.5-turbo',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.8,
+      }),
+    });
+
+    const data = await res.json();
+    setResponse(data.choices[0].message.content);
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-800 to-black text-white p-6">
+      <div className="max-w-xl mx-auto bg-white text-black p-6 rounded-2xl shadow-2xl">
+        <h1 className="text-3xl font-bold mb-6 text-center">📈 TikTok AI Growth Assistant</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block font-semibold">Your TikTok Niche</label>
+            <input
+              type="text"
+              className="w-full p-3 rounded border"
+              value={niche}
+              onChange={(e) => setNiche(e.target.value)}
+              placeholder="e.g., Fashion, Comedy, Music..."
+              required
+            />
+          </div>
+          <div>
+            <label className="block font-semibold">Your Goal</label>
+            <input
+              type="text"
+              className="w-full p-3 rounded border"
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+              placeholder="e.g., More followers, viral video..."
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            className="bg-purple-700 hover:bg-purple-900 text-white px-6 py-3 rounded font-bold w-full"
+          >
+            {loading ? 'Boosting...' : 'Get AI Suggestions'}
+          </button>
+        </form>
+
+        {response && (
+          <div className="mt-8 p-4 bg-gray-100 rounded-lg whitespace-pre-wrap">
+            <h2 className="text-lg font-bold mb-2">Your AI Strategy:</h2>
+            {response}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
